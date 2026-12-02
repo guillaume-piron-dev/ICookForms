@@ -178,122 +178,58 @@ impl ReportArgs {
         Ok(())
     }
 
-    /// Generate PDF report
+    /// Generate PDF report (printpdf 0.13)
     fn generate_pdf_report(&self, results: &AnalysisResult) -> Result<()> {
-        use printpdf::{BuiltinFont, Mm, PdfDocument};
+        use crate::reporter::pdf::{push_text, save_a4};
 
-        let (doc, page1, layer1) = PdfDocument::new(&self.title, Mm(210.0), Mm(297.0), "Layer 1");
-
-        let current_layer = doc.get_page(page1).get_layer(layer1);
-
-        // Add title
-        let font = doc.add_builtin_font(BuiltinFont::Helvetica).unwrap();
-
-        current_layer.use_text(&self.title, 24.0, Mm(20.0), Mm(270.0), &font);
+        let mut ops = Vec::new();
+        push_text(&mut ops, &self.title, 24.0, 20.0, 270.0, false);
 
         // Add metadata
         let mut y = 260.0;
-
         if let Some(ref company) = self.company {
-            current_layer.use_text(format!("Company: {company}"), 12.0, Mm(20.0), Mm(y), &font);
+            push_text(&mut ops, &format!("Company: {company}"), 12.0, 20.0, y, false);
             y -= 7.0;
         }
-
         if let Some(ref auditor) = self.auditor {
-            current_layer.use_text(format!("Auditor: {auditor}"), 12.0, Mm(20.0), Mm(y), &font);
+            push_text(&mut ops, &format!("Auditor: {auditor}"), 12.0, 20.0, y, false);
             y -= 7.0;
         }
-
-        current_layer.use_text(
-            format!("Date: {}", chrono::Utc::now().format("%Y-%m-%d %H:%M:%S")),
+        push_text(
+            &mut ops,
+            &format!("Date: {}", chrono::Utc::now().format("%Y-%m-%d %H:%M:%S")),
             12.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
+            20.0,
+            y,
+            false,
         );
 
         // Add summary section
         y -= 15.0;
-        current_layer.use_text("Executive Summary", 18.0, Mm(20.0), Mm(y), &font);
+        push_text(&mut ops, "Executive Summary", 18.0, 20.0, y, false);
 
-        // Calculate overall_score
         let overall_score =
             (results.risk_score + results.privacy_score + results.compliance_score) / 3.0;
-
         y -= 10.0;
-        current_layer.use_text(
-            format!("Overall Score: {overall_score:.1}/100"),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
-
+        push_text(&mut ops, &format!("Overall Score: {overall_score:.1}/100"), 10.0, 20.0, y, false);
         y -= 5.0;
-        current_layer.use_text(
-            format!("Risk Score: {:.1}/100", results.risk_score),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
-
+        push_text(&mut ops, &format!("Risk Score: {:.1}/100", results.risk_score), 10.0, 20.0, y, false);
         y -= 5.0;
-        current_layer.use_text(
-            format!("Privacy Score: {:.1}/100", results.privacy_score),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
-
+        push_text(&mut ops, &format!("Privacy Score: {:.1}/100", results.privacy_score), 10.0, 20.0, y, false);
         y -= 5.0;
-        current_layer.use_text(
-            format!("Compliance Score: {:.1}/100", results.compliance_score),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
+        push_text(&mut ops, &format!("Compliance Score: {:.1}/100", results.compliance_score), 10.0, 20.0, y, false);
 
         // Add findings
         y -= 15.0;
-        current_layer.use_text("Key Findings", 18.0, Mm(20.0), Mm(y), &font);
-
+        push_text(&mut ops, "Key Findings", 18.0, 20.0, y, false);
         y -= 10.0;
-        current_layer.use_text(
-            format!("Security Issues: {}", results.security_issues.len()),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
-
+        push_text(&mut ops, &format!("Security Issues: {}", results.security_issues.len()), 10.0, 20.0, y, false);
         y -= 5.0;
-        current_layer.use_text(
-            format!("Compliance Issues: {}", results.compliance_issues.len()),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
-
+        push_text(&mut ops, &format!("Compliance Issues: {}", results.compliance_issues.len()), 10.0, 20.0, y, false);
         y -= 5.0;
-        current_layer.use_text(
-            format!("Tracking Cookies: {}", results.tracking_info.len()),
-            10.0,
-            Mm(20.0),
-            Mm(y),
-            &font,
-        );
+        push_text(&mut ops, &format!("Tracking Cookies: {}", results.tracking_info.len()), 10.0, 20.0, y, false);
 
-        // Save PDF - FIXED: Use Error::from instead of Error::reporter
-        doc.save(&mut std::io::BufWriter::new(
-            std::fs::File::create(&self.output).map_err(Error::Io)?,
-        ))
-        .map_err(Error::from)?;
-
-        Ok(())
+        save_a4(&self.title, ops, &self.output)
     }
 
     /// Generate HTML report

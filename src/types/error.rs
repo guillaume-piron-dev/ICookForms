@@ -97,14 +97,6 @@ pub enum Error {
 /// Result type alias for `ICOokForms` operations
 pub type Result<T> = std::result::Result<T, Error>;
 
-// Custom From implementations for libraries without std::error::Error
-#[cfg(feature = "reporter")]
-impl From<printpdf::Error> for Error {
-    fn from(err: printpdf::Error) -> Self {
-        Self::Pdf(format!("{err:?}"))
-    }
-}
-
 impl Error {
     /// Create a new configuration error
     pub fn config<S: Into<String>>(msg: S) -> Self {
