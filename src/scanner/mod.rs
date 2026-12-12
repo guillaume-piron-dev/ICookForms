@@ -247,11 +247,7 @@ impl Scanner {
         }
 
         // Stay on same domain by default
-        if url.domain() != start.domain() {
-            return false;
-        }
-
-        true
+        url.domain() == start.domain()
     }
 }
 
