@@ -3,11 +3,20 @@
 //! Generate professional PDF reports using printpdf (0.13 API: pages are lists of operations).
 
 use crate::types::{AnalysisResult, Result};
-use printpdf::{BuiltinFont, Mm, Op, PdfDocument, PdfFontHandle, PdfPage, PdfSaveOptions, Point, Pt, TextItem};
+use printpdf::{
+    BuiltinFont, Mm, Op, PdfDocument, PdfFontHandle, PdfPage, PdfSaveOptions, Point, Pt, TextItem,
+};
 use std::path::Path;
 
 /// Adds one line of text at an absolute position (millimetres from the bottom-left corner).
-pub(crate) fn push_text(ops: &mut Vec<Op>, text: &str, size: f32, x_mm: f32, y_mm: f32, bold: bool) {
+pub(crate) fn push_text(
+    ops: &mut Vec<Op>,
+    text: &str,
+    size: f32,
+    x_mm: f32,
+    y_mm: f32,
+    bold: bool,
+) {
     let font = if bold {
         BuiltinFont::HelveticaBold
     } else {
@@ -46,13 +55,34 @@ pub fn generate(results: &AnalysisResult, output_path: &Path) -> Result<()> {
     let normal_size = 10.0;
 
     // Title
-    push_text(&mut ops, "ICOokForms Cookie Analysis Report", 24.0, 20.0, 270.0, true);
+    push_text(
+        &mut ops,
+        "ICOokForms Cookie Analysis Report",
+        24.0,
+        20.0,
+        270.0,
+        true,
+    );
 
     // Metadata
     let mut y_pos = 260.0;
-    push_text(&mut ops, &format!("Analysis ID: {}", results.id), normal_size, 20.0, y_pos, false);
+    push_text(
+        &mut ops,
+        &format!("Analysis ID: {}", results.id),
+        normal_size,
+        20.0,
+        y_pos,
+        false,
+    );
     y_pos -= 5.0;
-    push_text(&mut ops, &format!("Scan ID: {}", results.scan_id), normal_size, 20.0, y_pos, false);
+    push_text(
+        &mut ops,
+        &format!("Scan ID: {}", results.scan_id),
+        normal_size,
+        20.0,
+        y_pos,
+        false,
+    );
     y_pos -= 5.0;
     push_text(
         &mut ops,
@@ -72,8 +102,14 @@ pub fn generate(results: &AnalysisResult, output_path: &Path) -> Result<()> {
     y_pos -= 7.0;
     for line in [
         format!("Risk Score: {score:.1}/100", score = results.risk_score),
-        format!("Compliance Score: {score:.1}/100", score = results.compliance_score),
-        format!("Privacy Score: {score:.1}/100", score = results.privacy_score),
+        format!(
+            "Compliance Score: {score:.1}/100",
+            score = results.compliance_score
+        ),
+        format!(
+            "Privacy Score: {score:.1}/100",
+            score = results.privacy_score
+        ),
     ] {
         push_text(&mut ops, &line, normal_size, 20.0, y_pos, false);
         y_pos -= 5.0;

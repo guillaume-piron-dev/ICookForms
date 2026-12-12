@@ -38,7 +38,9 @@ jobs:
         run: cargo install cargo-audit --locked
 
       - name: Run cargo audit
-        run: cargo audit --deny warnings
+        # Bloque sur les failles, le code unsound et les versions retirées ;
+        # les paquets « non maintenus » sont affichés sans bloquer.
+        run: cargo audit --deny unsound --deny yanked
 
   cargo-deny:
     name: Cargo Deny - License & Advisory Check

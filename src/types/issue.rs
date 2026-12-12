@@ -340,7 +340,7 @@ impl SecurityIssue {
     /// Calculate CVSS score
     pub fn calculate_cvss(&mut self) {
         // Simplified CVSS v3.1 calculation
-        let base_score = (self.exploitability + self.impact) / 2.0;
+        let base_score = f32::midpoint(self.exploitability, self.impact);
         self.cvss_score = Some(base_score.clamp(0.0, 10.0));
     }
 }

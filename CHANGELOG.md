@@ -15,10 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lopdf 0.47.0 (RUSTSEC-2026-0187), cookie 0.18.3 (RUSTSEC-2026-0594), time 0.3.55 (RUSTSEC-2026-0009),
   url 2.5.9 (RUSTSEC-2026-0592), serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659),
   libsqlite3-sys and h2 (RUSTSEC-2026-0459, RUSTSEC-2026-0258).
+- Replaced yanked dependency versions: serde 1.0.230, pin-project-lite 0.2.19, printpdf 0.13.1.
 - CI: every GitHub Action is pinned to a full commit SHA; workflows run with read-only permissions by default.
 - Release: no crates.io token is stored in GitHub any more; publishing is done manually.
 
 ### Changed
+- Docker build image: rust:1.99-alpine (the previous 1.83 image is below the MSRV).
 - Minimum supported Rust version raised from 1.83 to 1.90 (printpdf 0.13 needs `f32::round` in const fn, stable since 1.90).
 
 ## [1.0.0] - 2025-11-01

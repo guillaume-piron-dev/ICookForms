@@ -179,6 +179,7 @@ impl ReportArgs {
     }
 
     /// Generate PDF report (printpdf 0.13)
+    #[allow(clippy::too_many_lines)]
     fn generate_pdf_report(&self, results: &AnalysisResult) -> Result<()> {
         use crate::reporter::pdf::{push_text, save_a4};
 
@@ -188,11 +189,25 @@ impl ReportArgs {
         // Add metadata
         let mut y = 260.0;
         if let Some(ref company) = self.company {
-            push_text(&mut ops, &format!("Company: {company}"), 12.0, 20.0, y, false);
+            push_text(
+                &mut ops,
+                &format!("Company: {company}"),
+                12.0,
+                20.0,
+                y,
+                false,
+            );
             y -= 7.0;
         }
         if let Some(ref auditor) = self.auditor {
-            push_text(&mut ops, &format!("Auditor: {auditor}"), 12.0, 20.0, y, false);
+            push_text(
+                &mut ops,
+                &format!("Auditor: {auditor}"),
+                12.0,
+                20.0,
+                y,
+                false,
+            );
             y -= 7.0;
         }
         push_text(
@@ -211,23 +226,72 @@ impl ReportArgs {
         let overall_score =
             (results.risk_score + results.privacy_score + results.compliance_score) / 3.0;
         y -= 10.0;
-        push_text(&mut ops, &format!("Overall Score: {overall_score:.1}/100"), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Overall Score: {overall_score:.1}/100"),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
         y -= 5.0;
-        push_text(&mut ops, &format!("Risk Score: {:.1}/100", results.risk_score), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Risk Score: {:.1}/100", results.risk_score),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
         y -= 5.0;
-        push_text(&mut ops, &format!("Privacy Score: {:.1}/100", results.privacy_score), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Privacy Score: {:.1}/100", results.privacy_score),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
         y -= 5.0;
-        push_text(&mut ops, &format!("Compliance Score: {:.1}/100", results.compliance_score), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Compliance Score: {:.1}/100", results.compliance_score),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
 
         // Add findings
         y -= 15.0;
         push_text(&mut ops, "Key Findings", 18.0, 20.0, y, false);
         y -= 10.0;
-        push_text(&mut ops, &format!("Security Issues: {}", results.security_issues.len()), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Security Issues: {}", results.security_issues.len()),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
         y -= 5.0;
-        push_text(&mut ops, &format!("Compliance Issues: {}", results.compliance_issues.len()), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Compliance Issues: {}", results.compliance_issues.len()),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
         y -= 5.0;
-        push_text(&mut ops, &format!("Tracking Cookies: {}", results.tracking_info.len()), 10.0, 20.0, y, false);
+        push_text(
+            &mut ops,
+            &format!("Tracking Cookies: {}", results.tracking_info.len()),
+            10.0,
+            20.0,
+            y,
+            false,
+        );
 
         save_a4(&self.title, ops, &self.output)
     }
