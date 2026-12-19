@@ -85,7 +85,7 @@ scraper = { version = "0.18", optional = true }
 printpdf = { version = "0.13", optional = true }
 
 # Random numbers
-rand = "0.8"
+rand = "0.10"
 
 # UUID generation
 uuid = { version = "1.6", features = ["v4", "serde"] }
