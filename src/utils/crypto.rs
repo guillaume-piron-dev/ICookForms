@@ -11,7 +11,6 @@
 use crate::types::{Error, Result};
 use base64::{engine::general_purpose, Engine as _};
 use hmac::{Hmac, Mac};
-use rand::Rng;
 use sha2::{Digest, Sha256, Sha512};
 
 type HmacSha256 = Hmac<Sha256>;
@@ -208,9 +207,9 @@ pub fn base64_url_decode(encoded: &str) -> Result<Vec<u8>> {
 /// Uses the system's CSPRNG (Cryptographically Secure Pseudo-Random Number Generator)
 #[must_use]
 pub fn generate_random_bytes(length: usize) -> Vec<u8> {
-    let mut rng = rand::thread_rng();
-    // CORRECTED: Added explicit type annotation for gen()
-    (0..length).map(|_| rng.gen::<u8>()).collect()
+    let mut bytes = vec![0u8; length];
+    rand::fill(&mut bytes[..]);
+    bytes
 }
 
 /// Generate secure random token as hexadecimal string
