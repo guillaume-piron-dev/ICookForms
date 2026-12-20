@@ -1,0 +1,6 @@
+# Public test vectors reported by gitleaks; none of them is a credential.
+# docs/01_RFC_STANDARDS.md:96 is "hello world" in base64 inside a Set-Cookie example.
+docs/01_RFC_STANDARDS.md:generic-api-key:96
+a0429a235d832ad6ac1d9031fb96ebaa59e8af17:docs/01_RFC_STANDARDS.md:generic-api-key:96
+# src/utils/crypto.rs: example HS256 JWT (sub 1234567890) used by test_detect_jwt; the current line carries gitleaks:allow.
+a0429a235d832ad6ac1d9031fb96ebaa59e8af17:src/utils/crypto.rs:jwt:485

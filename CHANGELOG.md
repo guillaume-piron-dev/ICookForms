@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- `docker-compose.yml`: PostgreSQL is published on `127.0.0.1` only (its default password must never face a network),
+  both services run with `no-new-privileges`, and the `icookforms` service drops all Linux capabilities.
+- Dependabot waits 7 days (`cooldown`) before proposing a new release of a dependency, action or base image.
+- `.gitleaksignore` and an inline `gitleaks:allow` mark the two public test vectors that secret scanners report
+  (an example JWT in a unit test, `hello world` in base64 in the RFC notes): neither is a credential.
+
 ## [0.2.0] - 2026-12-12
 
 ### Security

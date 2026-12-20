@@ -31,6 +31,13 @@ services:
     
     # Restart policy
     restart: unless-stopped
+
+    # Hardening: no privilege gain through setuid binaries, no Linux capabilities
+    # (the image already runs as the unprivileged user "icookforms")
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     
     # Default command (override with docker-compose run)
     command: ["--help"]
@@ -45,8 +52,11 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Reachable from this machine only: the default password must never face a network
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U icookforms"]
